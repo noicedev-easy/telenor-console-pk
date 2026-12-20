@@ -26,3 +26,34 @@ jobs:
         with:
           name: telenorcckc-flatpak
           path: telenorcckc.flatpak
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Initialize Tauri v2 project
+        shell: pwsh
+        run: |
+          npm init -y
+          npm install --save-dev @tauri-apps/cli@2
+          npx tauri init --ci --app-name "Telenor Call Center Keypad Console" --window-title "Telenor Call Center Keypad Console" --frontend-dist "../www" --dev-url "../www"
+
+      - name: Build Windows installer (.exe / .msi)
+        run: npx tauri build
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: telenorcckc-windows
+          path: |
+            src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/bundle/msi/*.msi
